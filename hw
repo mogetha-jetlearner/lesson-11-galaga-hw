@@ -1,0 +1,103 @@
+import pgzrun
+import random
+
+#screen dimensions
+WIDTH = 1200
+HEIGHT = 600
+
+#defining colours
+WHITE = (255,255,255)
+BLUE = (0,0,255)
+
+#create a farmer
+farmer = Actor('farmer')
+basket = Actor('basket')
+
+farmer.pos = (WIDTH//2, HEIGHT-60)
+
+speed = 5
+
+#list for apples
+apples = []
+
+#list for baskets
+baskets = []
+
+baskets.append(Actor('basket'))
+
+#basket starts off the screen
+baskets[-1].x = 10
+baskets[-1].y = -100
+
+score = 0
+
+#updating score
+def displayScore():
+    screen.draw.text(str(score), (50,30))
+
+
+def on_key_down(key):
+    if key == keys.SPACE:
+        apples.append(Actor('apple'))
+
+        #position of the apple
+        apples[-1].x = farmer.x
+        apples[-1].y = farmer.y - 50
+
+
+def update():
+    global score
+
+    #move farmer left/right
+    if keyboard.left:
+        farmer.x -= speed
+        if farmer.x <= 0:
+            farmer.x = 0
+
+    elif keyboard.right:
+        farmer.x += speed
+        if farmer.x >= WIDTH:
+            farmer.x = WIDTH
+
+    #move apples
+    for apple in apples:
+        if apple.y <= 0:
+            apples.remove(apple)
+        else:
+            apple.y -= 10
+
+    #move baskets
+    for basket in baskets:
+        basket.y += 5
+
+        #basket goes back to top
+        if basket.y >= HEIGHT:
+            basket.y = -100
+            basket.x = random.randint(50, WIDTH-50)
+
+        #collision detection
+        for apple in apples:
+            if basket.colliderect(apple):
+                score += 100
+
+                apples.remove(apple)
+                baskets.remove(basket)
+
+
+def draw():
+    screen.clear()
+    screen.fill(BLUE)
+
+    for apple in apples:
+        apple.draw()
+
+    for basket in baskets:
+        basket.draw()
+
+    farmer.draw()
+
+    displayScore()
+
+
+pgzrun.go()
+
